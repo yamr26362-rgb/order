@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>تقرير الأوردرات اليومي</title>
+<meta name="claude:search" content="صفحة لعمل تقرير يومي بعدد الأوردرات التي خرجت. تكتب العدد فتظهر صورة أنيقة جاهزة للحفظ والإرسال، مع مقارنة بآخر يوم محفوظ.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#eef2f1;--fg:#0f3d3e;--box:#fff;--line:#c5d3d1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c2223;--fg:#e8f1ef;--box:#143334;--line:#2d5254}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c2223;--fg:#e8f1ef;--box:#143334;--line:#2d5254}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Alexandria,Tahoma,sans-serif}
+main{max-width:440px;margin:auto;padding:20px 16px}
+h1{font-size:1.25rem;margin:0 0 14px}
+label{display:block;font-size:.85rem;margin:10px 0 4px}
+input,button{font:inherit;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--box);color:var(--fg)}
+#n{font-size:2rem;font-weight:800;text-align:center}
+img{width:100%;border-radius:16px;margin:18px 0 6px;display:block}
+p{font-size:.8rem;text-align:center;margin:6px 0 12px}
+button{background:#f2b33d;color:#0f3d3e;border:0;font-weight:600;cursor:pointer}
+</style></head><body><main>
+<h1>تقرير الأوردرات اليومي</h1>
+<label for="n">عدد الأوردرات اللي طلعت</label><input id="n" inputmode="numeric" placeholder="0">
+<label for="s">اسم المحل أو الشركة</label><input id="s">
+<label for="d">التاريخ</label><input id="d" type="date">
+<label for="t">ملاحظة (اختياري)</label><input id="t" maxlength="45">
+<img id="out" alt="صورة التقرير">
+<p>دوس مطوّل على الصورة (أو كليك يمين على الكمبيوتر) واحفظها أو انسخها.</p>
+<button id="copy">انسخ التقرير كرسالة</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=document.createElement('canvas'),x=c.getContext('2d');
+c.width=1080;c.height=1350;
+let log={};
+try{log=JSON.parse(localStorage.getItem('log'))||{};$('s').value=localStorage.getItem('shop')||''}catch(e){}
+const now=new Date();$('d').value=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const num=()=>{const v=$('n').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');return v===''?null:+v};
+const day=()=>$('d').value?new Date($('d').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+function diff(){const k=Object.keys(log).filter(k=>k<$('d').value).sort().pop(),n=num();
+if(!k||n===null)return'';const d=n-log[k];return d?(d>0?'زيادة ':'أقل ')+Math.abs(d)+' عن آخر تقرير':'نفس عدد آخر تقرير'}
+function text(s,y,size,w,col,max=920){x.font=w+' '+size+'px Alexandria, Tahoma';x.fillStyle=col;x.fillText(s,540,y,max)}
+function draw(){
+x.direction='rtl';x.textAlign='center';
+x.fillStyle='#0f3d3e';x.fillRect(0,0,1080,1350);
+x.fillStyle='#fbfaf6';x.beginPath();x.roundRect(70,280,940,930,48);x.fill();
+x.fillStyle='#0f3d3e';for(const X of[70,1010]){x.beginPath();x.arc(X,960,38,0,7);x.fill()}
+x.strokeStyle='#9bb3b1';x.lineWidth=4;x.setLineDash([18,16]);x.beginPath();x.moveTo(130,960);x.lineTo(950,960);x.stroke();x.setLineDash([]);
+text($('s').value||'تقرير اليوم',150,64,800,'#fbfaf6');
+text(day(),225,36,400,'#f2b33d');
+text('الأوردرات اللي طلعت',400,48,600,'#0f3d3e');
+const n=num();text(n===null?'0':String(n),760,330,800,'#0f3d3e',860);
+x.fillStyle='#f2b33d';x.fillRect(390,820,300,16);
+text(diff()||'أوردر',1070,46,600,'#0f3d3e',860);
+text($('t').value,1150,36,400,'#4d6c6d',860);
+text('تسلم إيديكم',1290,40,600,'#f2b33d');
+$('out').src=c.toDataURL('image/png')}
+function save(){const n=num();if(n!==null&&$('d').value)log[$('d').value]=n;
+try{localStorage.setItem('log',JSON.stringify(log));localStorage.setItem('shop',$('s').value)}catch(e){}}
+for(const i of['n','s','d','t'])$(i).oninput=draw;
+$('n').onchange=$('s').onchange=save;
+$('copy').onclick=async()=>{save();const m=[$('s').value,day(),'الأوردرات اللي طلعت: '+(num()??0),diff(),$('t').value].filter(Boolean).join('\n');
+try{await navigator.clipboard.writeText(m);$('copy').textContent='اتنسخ'}catch(e){$('copy').textContent='النسخ مش متاح هنا، احفظ الصورة'}
+setTimeout(()=>$('copy').textContent='انسخ التقرير كرسالة',2000)};
+draw();document.fonts.load('800 40px Alexandria','ا1').then(draw,draw);document.fonts.ready.then(draw);
+</script></body></html>
